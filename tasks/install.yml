@@ -82,8 +82,8 @@
         rebuild: "{{ 'always' if strongswan_git_pull_results.changed | bool else 'never' }}"
       register: strongswan_container_image_build_result
 
-- name: Ensure strongSwan container network is created
-  when: strongswan_container_network not in ['', 'host']
+- name: Run if 'host' network is not specified to be used
+  when: strongswan_container_network != 'host'
   block:
     - name: Ensure strongSwan container network is created via community.docker.docker_network
       when: devture_systemd_docker_base_container_network_creation_method == 'ansible-module'
