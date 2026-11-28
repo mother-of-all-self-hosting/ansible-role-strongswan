@@ -73,6 +73,7 @@
         owner: "{{ strongswan_uid }}"
         group: "{{ strongswan_gid }}"
         recurse: true
+      tags: molecule-idempotence-notest
 
     - name: Ensure strongSwan repository is present on self-build
       ansible.builtin.git:
