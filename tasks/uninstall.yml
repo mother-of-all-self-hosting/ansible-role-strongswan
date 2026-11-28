@@ -43,6 +43,7 @@
               {{ strongswan_container_network }}
           register: strongswan_network_deletion_result
           changed_when: strongswan_container_network in strongswan_network_deletion_result.stdout
+          failed_when: strongswan_network_deletion_result.rc != 0 and 'not found' not in strongswan_network_deletion_result.stderr
 
     - name: Ensure strongSwan path does not exist
       ansible.builtin.file:
