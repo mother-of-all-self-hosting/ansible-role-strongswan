@@ -128,6 +128,9 @@
     mode: "0644"
   register: strongswan_systemd_service_result
 
+- name: Determine whether strongSwan container is stale
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/util/determine_container_staleness.yml"
+
 - name: Determine whether strongSwan needs a restart
   ansible.builtin.set_fact:
     strongswan_restart_necessary: >-
@@ -140,4 +143,5 @@
         or strongswan_network_creation_result_ansible_module.changed | default(false)
         or strongswan_network_creation_result_command.changed | default(false)
         or strongswan_systemd_service_result.changed | default(false)
+        or strongswan_container_stale | bool
       }}
