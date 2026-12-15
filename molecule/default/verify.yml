@@ -15,11 +15,11 @@
     # here rather than read back out of the inventory, so that a verify run
     # compares the running container against something stated, not against
     # whatever the scenario happens to say at the time.
-    strongswan_expected_uid: 1717
-    strongswan_expected_gid: 1717
-    strongswan_expected_timezone: Asia/Tokyo
-    strongswan_expected_ike_host_port: "51500"
-    strongswan_expected_nat_traversal_host_port: "54500"
+    strongswan_verify_uid: 1717
+    strongswan_verify_gid: 1717
+    strongswan_verify_timezone: Asia/Tokyo
+    strongswan_verify_ike_host_port: "51500"
+    strongswan_verify_nat_traversal_host_port: "54500"
 
     strongswan_verify_units:
       - strongswan.service
@@ -166,19 +166,19 @@
         - name: Assert that the IKE and NAT traversal ports are published on the configured host ports
           ansible.builtin.assert:
             that:
-              - strongswan_container.HostConfig.PortBindings['500/udp'][0].HostPort == strongswan_expected_ike_host_port
-              - strongswan_container.HostConfig.PortBindings['4500/udp'][0].HostPort == strongswan_expected_nat_traversal_host_port
+              - strongswan_container.HostConfig.PortBindings['500/udp'][0].HostPort == strongswan_verify_ike_host_port
+              - strongswan_container.HostConfig.PortBindings['4500/udp'][0].HostPort == strongswan_verify_nat_traversal_host_port
             fail_msg: "The container publishes {{ strongswan_container.HostConfig.PortBindings }}"
             success_msg: >-
-              The container publishes 500/udp on {{ strongswan_expected_ike_host_port }}
-              and 4500/udp on {{ strongswan_expected_nat_traversal_host_port }}
+              The container publishes 500/udp on {{ strongswan_verify_ike_host_port }}
+              and 4500/udp on {{ strongswan_verify_nat_traversal_host_port }}
 
         - name: Assert that the role's timezone reached the container environment
           ansible.builtin.assert:
             that:
-              - ('TZ=' ~ strongswan_expected_timezone) in strongswan_container.Config.Env
-            fail_msg: "templates/env.j2 did not put TZ={{ strongswan_expected_timezone }} on the container"
-            success_msg: "The container environment carries TZ={{ strongswan_expected_timezone }}"
+              - ('TZ=' ~ strongswan_verify_timezone) in strongswan_container.Config.Env
+            fail_msg: "templates/env.j2 did not put TZ={{ strongswan_verify_timezone }} on the container"
+            success_msg: "The container environment carries TZ={{ strongswan_verify_timezone }}"
 
         - name: Assert that the container image is the pinned version
           ansible.builtin.assert:
@@ -207,14 +207,14 @@
         - name: Assert the rendered configuration files are owned by the role's uid and gid
           ansible.builtin.assert:
             that:
-              - strongswan_config_files.results | map(attribute='stat.uid') | unique | list == [strongswan_expected_uid]
-              - strongswan_config_files.results | map(attribute='stat.gid') | unique | list == [strongswan_expected_gid]
+              - strongswan_config_files.results | map(attribute='stat.uid') | unique | list == [strongswan_verify_uid]
+              - strongswan_config_files.results | map(attribute='stat.gid') | unique | list == [strongswan_verify_gid]
               - strongswan_config_files.results | map(attribute='stat.mode') | unique | list == ['0640']
             fail_msg: >-
               The configuration files are owned by
               {{ strongswan_config_files.results | map(attribute='stat.uid') | list }}:{{ strongswan_config_files.results | map(attribute='stat.gid') | list }}
               with modes {{ strongswan_config_files.results | map(attribute='stat.mode') | list }}
-            success_msg: "The configuration files are owned by {{ strongswan_expected_uid }}:{{ strongswan_expected_gid }} with mode 0640"
+            success_msg: "The configuration files are owned by {{ strongswan_verify_uid }}:{{ strongswan_verify_gid }} with mode 0640"
 
         # swanctl talks to the daemon over its VICI socket, so an answer here means
         # charon is up and the socket landed on the tmpfs.

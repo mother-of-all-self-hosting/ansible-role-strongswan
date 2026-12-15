@@ -125,4 +125,4 @@
 - name: Run the default scenario's strongSwan verification after the restart
   ansible.builtin.import_playbook: ../default/verify.yml
   vars:
-    strongswan_expected_timezone: Europe/Sofia
+    strongswan_verify_timezone: Europe/Sofia
